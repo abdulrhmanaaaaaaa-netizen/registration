@@ -1,0 +1,1911 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0a0705">
+<meta name="description" content="RemoveBG - إزالة الخلفية من الصور بسهولة">
+
+<title>RemoveBG | Studio</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Marhey:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+*{
+    box-sizing:border-box;
+    margin:0;
+    padding:0;
+}
+
+html{
+    scroll-behavior:smooth;
+}
+
+body{
+    font-family:"Cairo",sans-serif;
+    color:#f5eadf;
+    min-height:100vh;
+    overflow-x:hidden;
+    background:
+        linear-gradient(180deg,rgba(8,4,2,.60),rgba(8,3,1,.82)),
+        url("https://files.catbox.moe/gsgbgd.jpg") center/cover fixed no-repeat;
+}
+
+body::before{
+    content:"";
+    position:fixed;
+    inset:0;
+    pointer-events:none;
+    background:
+        radial-gradient(circle at 15% 20%,rgba(177,105,50,.11),transparent 28%),
+        radial-gradient(circle at 88% 18%,rgba(214,157,87,.08),transparent 26%),
+        radial-gradient(circle at 50% 100%,rgba(126,61,26,.12),transparent 32%);
+    z-index:-1;
+}
+
+button,
+input{
+    font-family:inherit;
+}
+
+button{
+    border:0;
+}
+
+a{
+    color:inherit;
+    text-decoration:none;
+}
+
+.hidden{
+    display:none!important;
+}
+
+#loader{
+    position:fixed;
+    inset:0;
+    z-index:99999;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    overflow:hidden;
+    background:
+        linear-gradient(180deg,rgba(7,3,1,.82),rgba(8,4,2,.95)),
+        url("https://up6.cc/2026/09/178886608408951.jpg") center/cover no-repeat;
+    animation:loaderBg 15s ease-in-out infinite alternate;
+}
+
+.loader-glow{
+    position:absolute;
+    width:420px;
+    height:420px;
+    border-radius:50%;
+    background:radial-gradient(circle,rgba(202,137,69,.17),transparent 68%);
+    filter:blur(14px);
+    animation:glowFloat 8s ease-in-out infinite;
+}
+
+.loader-rings{
+    position:absolute;
+    width:390px;
+    height:390px;
+    border:1px solid rgba(205,154,94,.20);
+    border-radius:50%;
+    box-shadow:
+        0 0 50px rgba(170,99,38,.08),
+        inset 0 0 50px rgba(170,99,38,.05);
+    animation:ringRotate 24s linear infinite;
+}
+
+.loader-rings::before,
+.loader-rings::after{
+    content:"";
+    position:absolute;
+    border-radius:50%;
+    inset:25px;
+    border:1px solid rgba(196,132,69,.12);
+}
+
+.loader-rings::after{
+    inset:52px;
+    border-style:dashed;
+    animation:ringRotateReverse 12s linear infinite;
+}
+
+.loader-box{
+    position:relative;
+    width:min(88vw,430px);
+    padding:34px 24px 30px;
+    text-align:center;
+    border:1px solid rgba(193,132,67,.35);
+    background:rgba(18,8,3,.62);
+    backdrop-filter:blur(14px);
+    box-shadow:
+        0 25px 80px rgba(0,0,0,.42),
+        inset 0 0 40px rgba(193,132,67,.04);
+    animation:loaderBox 1.4s ease both;
+}
+
+.loader-box::before,
+.loader-box::after{
+    content:"";
+    position:absolute;
+    width:38px;
+    height:38px;
+    border-color:rgba(216,158,90,.8);
+    border-style:solid;
+}
+
+.loader-box::before{
+    top:-1px;
+    right:-1px;
+    border-width:1px 1px 0 0;
+}
+
+.loader-box::after{
+    bottom:-1px;
+    left:-1px;
+    border-width:0 0 1px 1px;
+}
+
+.loader-frame{
+    position:relative;
+    margin:0 auto 22px;
+    width:145px;
+    height:145px;
+}
+
+.loader-frame img{
+    width:100%;
+    height:100%;
+    object-fit:cover;
+    display:block;
+    border:1px solid rgba(224,171,104,.40);
+    box-shadow:0 0 35px rgba(172,99,34,.17);
+    animation:frameFloat 8s ease-in-out infinite;
+}
+
+.loader-frame::before,
+.loader-frame::after{
+    content:"";
+    position:absolute;
+    width:24px;
+    height:24px;
+    border-color:#d4a064;
+    border-style:solid;
+    z-index:2;
+}
+
+.loader-frame::before{
+    top:-7px;
+    right:-7px;
+    border-width:1px 1px 0 0;
+}
+
+.loader-frame::after{
+    bottom:-7px;
+    left:-7px;
+    border-width:0 0 1px 1px;
+}
+
+.loader-title{
+    font-family:"Marhey",sans-serif;
+    font-size:31px;
+    font-weight:700;
+    letter-spacing:.5px;
+    color:#f5dfc6;
+}
+
+.loader-subtitle{
+    margin-top:3px;
+    color:#c79b6e;
+    font-size:12px;
+    letter-spacing:5px;
+    direction:ltr;
+}
+
+.loader-line{
+    width:100%;
+    height:3px;
+    margin-top:24px;
+    overflow:hidden;
+    background:rgba(255,255,255,.07);
+}
+
+.loader-line span{
+    display:block;
+    width:0;
+    height:100%;
+    background:linear-gradient(90deg,#7c431f,#e1b06c,#875025);
+    box-shadow:0 0 14px rgba(219,158,87,.34);
+    animation:loaderProgress 6s linear forwards;
+}
+
+.loader-status{
+    margin-top:11px;
+    font-size:11px;
+    color:#ac8768;
+}
+
+.page{
+    width:min(1180px,calc(100% - 28px));
+    margin:auto;
+    padding:18px 0 34px;
+}
+
+.topbar{
+    position:relative;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:16px;
+    min-height:72px;
+    padding:14px 20px;
+    border:1px solid rgba(190,126,62,.34);
+    background:rgba(14,7,3,.64);
+    backdrop-filter:blur(16px);
+    box-shadow:0 12px 45px rgba(0,0,0,.24);
+}
+
+.topbar::before{
+    content:"";
+    position:absolute;
+    top:-1px;
+    left:12%;
+    right:12%;
+    height:1px;
+    background:linear-gradient(90deg,transparent,#c68c4d,transparent);
+}
+
+.brand{
+    display:flex;
+    align-items:center;
+    gap:12px;
+}
+
+.brand-mark{
+    width:44px;
+    height:44px;
+    display:grid;
+    place-items:center;
+    border:1px solid rgba(204,145,80,.45);
+    background:radial-gradient(circle,rgba(196,130,62,.22),rgba(26,11,4,.85));
+    color:#e1b06c;
+    font-size:21px;
+}
+
+.brand-text strong{
+    display:block;
+    font-size:17px;
+    font-weight:800;
+    letter-spacing:.3px;
+}
+
+.brand-text span{
+    display:block;
+    font-size:10px;
+    color:#a98160;
+    direction:ltr;
+    letter-spacing:2.5px;
+}
+
+.account-area{
+    display:flex;
+    align-items:center;
+    gap:10px;
+}
+
+.account-email{
+    max-width:240px;
+    overflow:hidden;
+    white-space:nowrap;
+    text-overflow:ellipsis;
+    font-size:12px;
+    color:#c9a484;
+}
+
+.logout-btn{
+    cursor:pointer;
+    min-height:38px;
+    padding:0 15px;
+    border:1px solid rgba(190,126,62,.35);
+    color:#e7cba9;
+    background:rgba(100,46,17,.15);
+    transition:.25s ease;
+}
+
+.logout-btn:hover{
+    background:rgba(158,86,34,.20);
+    border-color:rgba(220,159,88,.55);
+    transform:translateY(-1px);
+}
+
+.hero{
+    position:relative;
+    margin-top:20px;
+    overflow:hidden;
+    padding:64px 22px 40px;
+    text-align:center;
+    border:1px solid rgba(191,127,62,.31);
+    background:
+        linear-gradient(180deg,rgba(21,9,3,.62),rgba(15,6,2,.74)),
+        url("https://files.catbox.moe/gsgbgd.jpg") center/cover no-repeat;
+    box-shadow:0 20px 70px rgba(0,0,0,.24);
+}
+
+.hero::before{
+    content:"";
+    position:absolute;
+    inset:0;
+    background:
+        radial-gradient(circle at 50% 30%,rgba(208,147,76,.10),transparent 34%),
+        linear-gradient(90deg,transparent,rgba(218,158,87,.03),transparent);
+    pointer-events:none;
+}
+
+.hero-decoration{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:12px;
+    color:#c79564;
+    font-size:11px;
+    letter-spacing:4px;
+    direction:ltr;
+}
+
+.hero-decoration::before,
+.hero-decoration::after{
+    content:"";
+    width:75px;
+    height:1px;
+    background:linear-gradient(90deg,transparent,#be7f43);
+}
+
+.hero-decoration::after{
+    background:linear-gradient(90deg,#be7f43,transparent);
+}
+
+.hero h1{
+    position:relative;
+    margin-top:18px;
+    font-family:"Marhey",sans-serif;
+    font-size:clamp(31px,6vw,54px);
+    line-height:1.4;
+}
+
+.hero h1 span{
+    color:#dca765;
+    text-shadow:0 0 22px rgba(216,157,87,.16);
+}
+
+.hero p{
+    position:relative;
+    max-width:690px;
+    margin:13px auto 0;
+    color:#bda087;
+    line-height:1.9;
+    font-size:13px;
+}
+
+.workspace{
+    position:relative;
+    margin-top:20px;
+    padding:25px;
+    border:1px solid rgba(190,126,62,.30);
+    background:rgba(13,6,2,.70);
+    backdrop-filter:blur(15px);
+    box-shadow:0 22px 70px rgba(0,0,0,.26);
+}
+
+.workspace::before{
+    content:"";
+    position:absolute;
+    top:-1px;
+    left:7%;
+    width:86%;
+    height:1px;
+    background:linear-gradient(90deg,transparent,#ca8d4b,transparent);
+}
+
+.upload-panel{
+    position:relative;
+    overflow:hidden;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    min-height:350px;
+    padding:30px;
+    cursor:pointer;
+    border:1px dashed rgba(201,143,80,.43);
+    background:
+        linear-gradient(180deg,rgba(23,9,3,.64),rgba(10,4,1,.82)),
+        url("https://files.catbox.moe/gsgbgd.jpg") center/cover no-repeat;
+    transition:.3s ease;
+}
+
+.upload-panel:hover{
+    border-color:rgba(224,165,96,.72);
+    transform:translateY(-2px);
+}
+
+.upload-inner{
+    text-align:center;
+}
+
+.upload-icon{
+    width:86px;
+    height:86px;
+    margin:0 auto 20px;
+    display:grid;
+    place-items:center;
+    border-radius:50%;
+    color:#f5ddbe;
+    font-size:31px;
+    background:
+        radial-gradient(circle at 35% 30%,#dba86c,#975829 55%,#48200d);
+    box-shadow:
+        0 0 0 1px rgba(227,172,108,.34),
+        0 16px 38px rgba(116,55,17,.24);
+    transition:.3s ease;
+}
+
+.upload-panel:hover .upload-icon{
+    transform:translateY(-4px);
+    box-shadow:
+        0 0 0 1px rgba(227,172,108,.48),
+        0 18px 45px rgba(116,55,17,.34);
+}
+
+.upload-title{
+    font-size:22px;
+    font-weight:800;
+    color:#eddbc4;
+}
+
+.upload-button{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    margin-top:18px;
+    min-width:185px;
+    min-height:48px;
+    padding:0 22px;
+    cursor:pointer;
+    border:1px solid rgba(219,158,89,.52);
+    color:#f5dfc6;
+    background:linear-gradient(180deg,rgba(135,70,28,.48),rgba(77,34,13,.50));
+    box-shadow:0 10px 25px rgba(0,0,0,.20);
+    transition:.25s ease;
+}
+
+.upload-button:hover{
+    transform:translateY(-2px);
+    border-color:rgba(235,185,118,.80);
+    background:linear-gradient(180deg,rgba(157,86,37,.55),rgba(82,37,15,.55));
+}
+
+#fileInput{
+    display:none;
+}
+
+.preview-grid{
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:18px;
+    margin-top:20px;
+}
+
+.image-card{
+    overflow:hidden;
+    border:1px solid rgba(190,126,62,.28);
+    background:rgba(11,5,2,.75);
+}
+
+.image-card-head{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:13px 16px;
+    border-bottom:1px solid rgba(190,126,62,.18);
+}
+
+.image-card-head strong{
+    font-size:13px;
+}
+
+.image-card-head span{
+    font-size:10px;
+    color:#a27b5a;
+}
+
+.image-view{
+    position:relative;
+    min-height:330px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:16px;
+    background:
+        linear-gradient(180deg,rgba(18,8,3,.60),rgba(8,4,2,.82)),
+        url("https://files.catbox.moe/gsgbgd.jpg") center/cover no-repeat;
+}
+
+.image-view img{
+    display:block;
+    max-width:100%;
+    max-height:410px;
+    object-fit:contain;
+    box-shadow:0 18px 42px rgba(0,0,0,.34);
+}
+
+.checker{
+    background-color:#19120d;
+    background-image:
+        linear-gradient(45deg,#241912 25%,transparent 25%),
+        linear-gradient(-45deg,#241912 25%,transparent 25%),
+        linear-gradient(45deg,transparent 75%,#241912 75%),
+        linear-gradient(-45deg,transparent 75%,#241912 75%);
+    background-size:28px 28px;
+    background-position:0 0,0 14px,14px -14px,-14px 0;
+}
+
+.action-row{
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+    margin-top:18px;
+}
+
+.main-btn{
+    flex:1;
+    min-height:48px;
+    padding:0 20px;
+    cursor:pointer;
+    border:1px solid rgba(210,148,79,.44);
+    background:linear-gradient(180deg,rgba(145,77,30,.58),rgba(72,30,11,.62));
+    color:#f8e5cc;
+    transition:.25s ease;
+}
+
+.main-btn:hover{
+    transform:translateY(-2px);
+    border-color:rgba(229,176,108,.72);
+}
+
+.main-btn.secondary{
+    background:rgba(74,33,13,.22);
+}
+
+.main-btn:disabled{
+    cursor:not-allowed;
+    opacity:.45;
+    transform:none;
+}
+
+.loading-panel{
+    margin-top:18px;
+    padding:22px;
+    text-align:center;
+    border:1px solid rgba(190,126,62,.22);
+    background:rgba(45,18,7,.18);
+}
+
+.loading-circle{
+    width:44px;
+    height:44px;
+    margin:0 auto 13px;
+    border-radius:50%;
+    border:2px solid rgba(199,140,76,.20);
+    border-top-color:#dca765;
+    animation:spin 1s linear infinite;
+}
+
+.loading-panel strong{
+    display:block;
+    color:#ead1b5;
+    font-size:14px;
+}
+
+.loading-panel span{
+    display:block;
+    margin-top:5px;
+    color:#977457;
+    font-size:11px;
+}
+
+.auth-screen{
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:24px;
+}
+
+.auth-card{
+    position:relative;
+    width:min(450px,100%);
+    padding:34px 25px 26px;
+    border:1px solid rgba(194,132,69,.36);
+    background:
+        linear-gradient(180deg,rgba(25,10,3,.82),rgba(9,4,2,.90)),
+        url("https://files.catbox.moe/gsgbgd.jpg") center/cover no-repeat;
+    backdrop-filter:blur(17px);
+    box-shadow:0 30px 90px rgba(0,0,0,.44);
+}
+
+.auth-card::before,
+.auth-card::after{
+    content:"";
+    position:absolute;
+    width:34px;
+    height:34px;
+    border-color:#bc8145;
+    border-style:solid;
+}
+
+.auth-card::before{
+    top:-1px;
+    right:-1px;
+    border-width:1px 1px 0 0;
+}
+
+.auth-card::after{
+    bottom:-1px;
+    left:-1px;
+    border-width:0 0 1px 1px;
+}
+
+.auth-logo{
+    width:67px;
+    height:67px;
+    margin:0 auto 17px;
+    display:grid;
+    place-items:center;
+    border:1px solid rgba(210,152,89,.40);
+    color:#e8bb84;
+    background:radial-gradient(circle,rgba(187,113,46,.27),rgba(25,9,3,.88));
+    font-size:28px;
+}
+
+.auth-title{
+    text-align:center;
+    font-family:"Marhey",sans-serif;
+    font-size:27px;
+}
+
+.auth-title span{
+    color:#dca765;
+}
+
+.auth-subtitle{
+    margin:8px auto 24px;
+    text-align:center;
+    color:#9e7a5b;
+    font-size:11px;
+    line-height:1.8;
+}
+
+.auth-tabs{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:8px;
+    padding:4px;
+    margin-bottom:20px;
+    border:1px solid rgba(190,126,62,.20);
+    background:rgba(12,4,1,.52);
+}
+
+.auth-tab{
+    min-height:42px;
+    cursor:pointer;
+    color:#9e7958;
+    background:transparent;
+    transition:.25s ease;
+}
+
+.auth-tab.active{
+    color:#f1d8ba;
+    background:rgba(145,76,29,.24);
+    border:1px solid rgba(198,136,72,.22);
+}
+
+.field{
+    margin-bottom:14px;
+}
+
+.field label{
+    display:block;
+    margin-bottom:7px;
+    font-size:11px;
+    color:#bd9573;
+}
+
+.field input{
+    width:100%;
+    height:48px;
+    padding:0 14px;
+    outline:none;
+    color:#f4dfc5;
+    border:1px solid rgba(190,126,62,.27);
+    background:rgba(10,4,1,.60);
+    transition:.25s ease;
+}
+
+.field input:focus{
+    border-color:rgba(221,162,93,.65);
+    box-shadow:0 0 0 3px rgba(192,130,64,.06);
+}
+
+.auth-submit{
+    width:100%;
+    min-height:50px;
+    margin-top:5px;
+    cursor:pointer;
+    color:#f9e7d0;
+    border:1px solid rgba(214,155,87,.55);
+    background:linear-gradient(180deg,rgba(145,77,30,.64),rgba(77,32,12,.72));
+    transition:.25s ease;
+}
+
+.auth-submit:hover{
+    transform:translateY(-1px);
+}
+
+.auth-submit:disabled{
+    opacity:.5;
+    cursor:not-allowed;
+}
+
+.auth-message{
+    display:none;
+    margin-top:14px;
+    padding:11px 12px;
+    border:1px solid rgba(183,113,55,.28);
+    background:rgba(91,39,13,.18);
+    color:#cfad8b;
+    font-size:11px;
+    line-height:1.8;
+    text-align:center;
+}
+
+.auth-message.show{
+    display:block;
+}
+
+.footer{
+    margin-top:18px;
+    padding:20px;
+    text-align:center;
+    color:#87694f;
+    border-top:1px solid rgba(190,126,62,.20);
+    font-size:11px;
+}
+
+.footer a{
+    color:#d0a06c;
+    transition:.2s ease;
+}
+
+.footer a:hover{
+    color:#efc994;
+}
+
+.toast{
+    position:fixed;
+    left:18px;
+    bottom:18px;
+    z-index:9999;
+    max-width:min(380px,calc(100vw - 36px));
+    padding:13px 15px;
+    border:1px solid rgba(209,150,86,.36);
+    background:rgba(21,8,3,.92);
+    box-shadow:0 15px 40px rgba(0,0,0,.35);
+    color:#e5c7a5;
+    font-size:11px;
+    opacity:0;
+    transform:translateY(15px);
+    pointer-events:none;
+    transition:.3s ease;
+}
+
+.toast.show{
+    opacity:1;
+    transform:translateY(0);
+}
+
+@keyframes loaderBg{
+    from{transform:scale(1)}
+    to{transform:scale(1.06)}
+}
+
+@keyframes glowFloat{
+    0%,100%{transform:translateY(0) scale(1)}
+    50%{transform:translateY(-14px) scale(1.04)}
+}
+
+@keyframes ringRotate{
+    from{transform:rotate(0)}
+    to{transform:rotate(360deg)}
+}
+
+@keyframes ringRotateReverse{
+    from{transform:rotate(360deg)}
+    to{transform:rotate(0)}
+}
+
+@keyframes frameFloat{
+    0%,100%{transform:translateY(0)}
+    50%{transform:translateY(-7px)}
+}
+
+@keyframes loaderBox{
+    from{
+        opacity:0;
+        transform:translateY(18px) scale(.98);
+    }
+    to{
+        opacity:1;
+        transform:translateY(0) scale(1);
+    }
+}
+
+@keyframes loaderProgress{
+    from{width:0}
+    to{width:100%}
+}
+
+@keyframes spin{
+    to{transform:rotate(360deg)}
+}
+
+@media(max-width:800px){
+    .preview-grid{
+        grid-template-columns:1fr;
+    }
+
+    .topbar{
+        align-items:flex-start;
+    }
+
+    .account-area{
+        flex-direction:column;
+        align-items:flex-end;
+    }
+
+    .account-email{
+        max-width:170px;
+    }
+}
+
+@media(max-width:560px){
+    .page{
+        width:min(100% - 16px,1180px);
+    }
+
+    .topbar{
+        padding:12px 13px;
+    }
+
+    .brand-text strong{
+        font-size:14px;
+    }
+
+    .account-email{
+        display:none;
+    }
+
+    .hero{
+        padding:48px 16px 32px;
+    }
+
+    .workspace{
+        padding:12px;
+    }
+
+    .upload-panel{
+        min-height:300px;
+        padding:20px;
+    }
+
+    .image-view{
+        min-height:260px;
+    }
+
+    .auth-screen{
+        padding:14px;
+    }
+
+    .auth-card{
+        padding:27px 18px 21px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div id="loader">
+    <div class="loader-glow"></div>
+    <div class="loader-rings"></div>
+
+    <div class="loader-box">
+        <div class="loader-frame">
+            <img src="https://up6.cc/2026/09/178886608408951.jpg" alt="">
+        </div>
+
+        <div class="loader-title">RemoveBG</div>
+        <div class="loader-subtitle">STUDIO</div>
+
+        <div class="loader-line">
+            <span></span>
+        </div>
+
+        <div class="loader-status">جاري تجهيز الموقع...</div>
+    </div>
+</div>
+
+<section id="authScreen" class="auth-screen hidden">
+    <div class="auth-card">
+
+        <div class="auth-logo">✦</div>
+
+        <h1 class="auth-title">
+            Remove<span>BG</span>
+        </h1>
+
+        <p class="auth-subtitle">
+            سجل دخولك أو أنشئ حسابك للوصول إلى الاستوديو
+        </p>
+
+        <div class="auth-tabs">
+            <button id="loginTab" class="auth-tab active" type="button">
+                تسجيل الدخول
+            </button>
+
+            <button id="registerTab" class="auth-tab" type="button">
+                إنشاء حساب
+            </button>
+        </div>
+
+        <form id="authForm">
+
+            <div class="field">
+                <label for="email">البريد الإلكتروني</label>
+                <input
+                    id="email"
+                    type="email"
+                    autocomplete="email"
+                    placeholder="example@email.com"
+                    required
+                >
+            </div>
+
+            <div class="field">
+                <label for="password">كلمة المرور</label>
+                <input
+                    id="password"
+                    type="password"
+                    autocomplete="current-password"
+                    placeholder="••••••••"
+                    minlength="6"
+                    required
+                >
+            </div>
+
+            <button id="authSubmit" class="auth-submit" type="submit">
+                تسجيل الدخول
+            </button>
+
+        </form>
+
+        <div id="authMessage" class="auth-message"></div>
+
+    </div>
+</section>
+
+<main id="appScreen" class="hidden">
+    <div class="page">
+
+        <header class="topbar">
+
+            <div class="brand">
+                <div class="brand-mark">✦</div>
+
+                <div class="brand-text">
+                    <strong>RemoveBG</strong>
+                    <span>STUDIO</span>
+                </div>
+            </div>
+
+            <div class="account-area">
+                <div id="accountEmail" class="account-email"></div>
+
+                <button id="logoutBtn" class="logout-btn" type="button">
+                    تسجيل الخروج
+                </button>
+            </div>
+
+        </header>
+
+        <section class="hero">
+            <div class="hero-decoration">REMOVE • BACKGROUND</div>
+
+            <h1>
+                إزالة <span>الخلفية</span>
+            </h1>
+
+            <p>
+                ارفع صورتك واحصل على نسخة بخلفية شفافة بسهولة
+            </p>
+        </section>
+
+        <section class="workspace">
+
+            <div id="uploadPanel" class="upload-panel">
+
+                <div class="upload-inner">
+
+                    <div class="upload-icon">↑</div>
+
+                    <div class="upload-title">
+                        اختر صورة
+                    </div>
+
+                    <button id="chooseBtn" class="upload-button" type="button">
+                        اختيار صورة
+                    </button>
+
+                </div>
+
+            </div>
+
+            <input
+                id="fileInput"
+                type="file"
+                accept="image/png,image/jpeg,image/webp,image/gif"
+            >
+
+            <div id="previewArea" class="hidden">
+
+                <div class="preview-grid">
+
+                    <div class="image-card">
+
+                        <div class="image-card-head">
+                            <strong>الصورة الأصلية</strong>
+                            <span>ORIGINAL</span>
+                        </div>
+
+                        <div class="image-view">
+                            <img id="originalPreview" alt="">
+                        </div>
+
+                    </div>
+
+                    <div class="image-card">
+
+                        <div class="image-card-head">
+                            <strong>النتيجة</strong>
+                            <span>RESULT</span>
+                        </div>
+
+                        <div id="resultView" class="image-view checker">
+
+                            <img
+                                id="resultPreview"
+                                class="hidden"
+                                alt=""
+                            >
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="action-row">
+
+                    <button
+                        id="removeBtn"
+                        class="main-btn"
+                        type="button"
+                    >
+                        إزالة الخلفية
+                    </button>
+
+                    <button
+                        id="changeBtn"
+                        class="main-btn secondary"
+                        type="button"
+                    >
+                        تغيير الصورة
+                    </button>
+
+                </div>
+
+                <div id="loadingPanel" class="loading-panel hidden">
+
+                    <div class="loading-circle"></div>
+
+                    <strong>
+                        جاري إزالة الخلفية...
+                    </strong>
+
+                    <span>
+                        يتم تجهيز الصورة الآن
+                    </span>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <footer class="footer">
+            © تم انشاء هذا الموقع من قبل المطور
+            <a
+                href="https://wa.me/201032548312"
+                target="_blank"
+                rel="noopener noreferrer"
+            >حيدر</a>
+        </footer>
+
+    </div>
+</main>
+
+<div id="toast" class="toast"></div>
+
+<script>
+const SUPABASE_URL =
+    'https://skhvturpodaimjjpjmtx.supabase.co'
+
+const SUPABASE_KEY =
+    'sb_publishable_3Xuz2rzkutg9ivHlfmLTYA_uX5iI-tJ'
+
+const SESSION_KEY =
+    'removebg_supabase_session'
+
+let authMode = 'login'
+let selectedFile = null
+let currentSession = null
+
+const loader =
+    document.getElementById('loader')
+
+const authScreen =
+    document.getElementById('authScreen')
+
+const appScreen =
+    document.getElementById('appScreen')
+
+const authForm =
+    document.getElementById('authForm')
+
+const emailInput =
+    document.getElementById('email')
+
+const passwordInput =
+    document.getElementById('password')
+
+const authSubmit =
+    document.getElementById('authSubmit')
+
+const authMessage =
+    document.getElementById('authMessage')
+
+const loginTab =
+    document.getElementById('loginTab')
+
+const registerTab =
+    document.getElementById('registerTab')
+
+const accountEmail =
+    document.getElementById('accountEmail')
+
+const logoutBtn =
+    document.getElementById('logoutBtn')
+
+const fileInput =
+    document.getElementById('fileInput')
+
+const chooseBtn =
+    document.getElementById('chooseBtn')
+
+const uploadPanel =
+    document.getElementById('uploadPanel')
+
+const previewArea =
+    document.getElementById('previewArea')
+
+const originalPreview =
+    document.getElementById('originalPreview')
+
+const resultPreview =
+    document.getElementById('resultPreview')
+
+const resultView =
+    document.getElementById('resultView')
+
+const removeBtn =
+    document.getElementById('removeBtn')
+
+const changeBtn =
+    document.getElementById('changeBtn')
+
+const loadingPanel =
+    document.getElementById('loadingPanel')
+
+const toast =
+    document.getElementById('toast')
+
+function showToast(message){
+    toast.textContent = message
+    toast.classList.add('show')
+
+    clearTimeout(showToast.timer)
+
+    showToast.timer = setTimeout(() => {
+        toast.classList.remove('show')
+    }, 3500)
+}
+
+function showAuthMessage(message){
+    authMessage.textContent = message
+    authMessage.classList.add('show')
+}
+
+function hideAuthMessage(){
+    authMessage.textContent = ''
+    authMessage.classList.remove('show')
+}
+
+function saveSession(session){
+    currentSession = session
+
+    if(session){
+        localStorage.setItem(
+            SESSION_KEY,
+            JSON.stringify(session)
+        )
+    }else{
+        localStorage.removeItem(SESSION_KEY)
+    }
+}
+
+function getSavedSession(){
+    try{
+        const saved =
+            localStorage.getItem(SESSION_KEY)
+
+        return saved
+            ? JSON.parse(saved)
+            : null
+    }catch{
+        localStorage.removeItem(SESSION_KEY)
+        return null
+    }
+}
+
+async function supabaseRequest(
+    path,
+    options = {},
+    token = null
+){
+    const headers = {
+        apikey: SUPABASE_KEY,
+        'Content-Type': 'application/json',
+        ...(options.headers || {})
+    }
+
+    if(token){
+        headers.Authorization =
+            `Bearer ${token}`
+    }
+
+    const response = await fetch(
+        `${SUPABASE_URL}${path}`,
+        {
+            ...options,
+            headers
+        }
+    )
+
+    let data = null
+
+    try{
+        data = await response.json()
+    }catch{
+        data = null
+    }
+
+    if(!response.ok){
+        const message =
+            data?.msg ||
+            data?.message ||
+            data?.error_description ||
+            data?.error ||
+            'حدث خطأ غير متوقع'
+
+        throw new Error(message)
+    }
+
+    return data
+}
+
+async function refreshSession(session){
+    if(!session?.refresh_token){
+        return null
+    }
+
+    try{
+        const data =
+            await supabaseRequest(
+                '/auth/v1/token?grant_type=refresh_token',
+                {
+                    method:'POST',
+                    body:JSON.stringify({
+                        refresh_token:
+                            session.refresh_token
+                    })
+                }
+            )
+
+        const newSession = {
+            access_token:data.access_token,
+            refresh_token:data.refresh_token,
+            expires_in:data.expires_in,
+            expires_at:
+                Date.now() +
+                ((data.expires_in || 3600) * 1000)
+        }
+
+        saveSession(newSession)
+
+        return newSession
+
+    }catch{
+        saveSession(null)
+        return null
+    }
+}
+
+async function getValidSession(){
+    const saved =
+        currentSession || getSavedSession()
+
+    if(!saved){
+        return null
+    }
+
+    const expiresAt =
+        saved.expires_at || 0
+
+    if(
+        expiresAt &&
+        Date.now() < expiresAt - 60000
+    ){
+        currentSession = saved
+        return saved
+    }
+
+    return await refreshSession(saved)
+}
+
+async function login(email,password){
+    const data =
+        await supabaseRequest(
+            '/auth/v1/token?grant_type=password',
+            {
+                method:'POST',
+                body:JSON.stringify({
+                    email,
+                    password
+                })
+            }
+        )
+
+    const session = {
+        access_token:data.access_token,
+        refresh_token:data.refresh_token,
+        expires_in:data.expires_in,
+        expires_at:
+            Date.now() +
+            ((data.expires_in || 3600) * 1000)
+    }
+
+    saveSession(session)
+
+    return session
+}
+
+async function register(email,password){
+    const data =
+        await supabaseRequest(
+            '/auth/v1/signup',
+            {
+                method:'POST',
+                body:JSON.stringify({
+                    email,
+                    password
+                })
+            }
+        )
+
+    if(data?.access_token){
+        const session = {
+            access_token:data.access_token,
+            refresh_token:data.refresh_token,
+            expires_in:data.expires_in,
+            expires_at:
+                Date.now() +
+                ((data.expires_in || 3600) * 1000)
+        }
+
+        saveSession(session)
+
+        return session
+    }
+
+    return null
+}
+
+async function logout(){
+    const session =
+        await getValidSession()
+
+    try{
+        if(session?.access_token){
+            await fetch(
+                `${SUPABASE_URL}/auth/v1/logout`,
+                {
+                    method:'POST',
+                    headers:{
+                        apikey:SUPABASE_KEY,
+                        Authorization:
+                            `Bearer ${session.access_token}`
+                    }
+                }
+            )
+        }
+    }catch{}
+
+    saveSession(null)
+
+    currentSession = null
+
+    showAuth()
+}
+
+function showAuth(){
+    authScreen.classList.remove('hidden')
+    appScreen.classList.add('hidden')
+
+    passwordInput.value = ''
+}
+
+function showApp(session){
+    authScreen.classList.add('hidden')
+    appScreen.classList.remove('hidden')
+
+    accountEmail.textContent =
+        session?.user?.email ||
+        getSavedSession()?.user?.email ||
+        ''
+}
+
+async function loadUserFromSession(session){
+    if(!session?.access_token){
+        return null
+    }
+
+    try{
+        const user =
+            await supabaseRequest(
+                '/auth/v1/user',
+                {
+                    method:'GET'
+                },
+                session.access_token
+            )
+
+        return user
+
+    }catch{
+        return null
+    }
+}
+
+function resetResult(){
+    resultPreview.src = ''
+    resultPreview.classList.add('hidden')
+}
+
+function setSelectedFile(file){
+    selectedFile = file
+
+    const objectUrl =
+        URL.createObjectURL(file)
+
+    originalPreview.src = objectUrl
+
+    resetResult()
+
+    previewArea.classList.remove('hidden')
+
+    uploadPanel.classList.add('hidden')
+
+    loadingPanel.classList.add('hidden')
+
+    removeBtn.disabled = false
+}
+
+async function removeBackground(){
+    if(!selectedFile){
+        showToast('اختر صورة أولًا')
+        return
+    }
+
+    const session =
+        await getValidSession()
+
+    if(!session?.access_token){
+        showToast('انتهت الجلسة، سجل الدخول مرة أخرى')
+        showAuth()
+        return
+    }
+
+    loadingPanel.classList.remove('hidden')
+    removeBtn.disabled = true
+    changeBtn.disabled = true
+    resultPreview.classList.add('hidden')
+
+    try{
+        const formData =
+            new FormData()
+
+        formData.append(
+            'image',
+            selectedFile,
+            selectedFile.name
+        )
+
+        const response =
+            await fetch(
+                '/api/removebg',
+                {
+                    method:'POST',
+                    headers:{
+                        Authorization:
+                            `Bearer ${session.access_token}`
+                    },
+                    body:formData
+                }
+            )
+
+        if(!response.ok){
+            let errorData = null
+
+            try{
+                errorData =
+                    await response.json()
+            }catch{}
+
+            throw new Error(
+                errorData?.error ||
+                'فشل في إزالة الخلفية'
+            )
+        }
+
+        const contentType =
+            response.headers.get('content-type') || ''
+
+        let imageUrl = null
+
+        if(contentType.includes('image/')){
+            const blob =
+                await response.blob()
+
+            imageUrl =
+                URL.createObjectURL(blob)
+        }else{
+            const data =
+                await response.json()
+
+            imageUrl =
+                findImageSource(data)
+        }
+
+        if(!imageUrl){
+            throw new Error(
+                'لم يتم العثور على صورة النتيجة'
+            )
+        }
+
+        resultPreview.src = imageUrl
+        resultPreview.classList.remove('hidden')
+
+        showToast('تمت إزالة الخلفية بنجاح')
+
+    }catch(error){
+        showToast(
+            error?.message ||
+            'حدث خطأ أثناء إزالة الخلفية'
+        )
+
+    }finally{
+        loadingPanel.classList.add('hidden')
+        removeBtn.disabled = false
+        changeBtn.disabled = false
+    }
+}
+
+function findImageSource(data){
+    const candidates = [
+        data?.url,
+        data?.image,
+        data?.output,
+        data?.result,
+        data?.image_url,
+        data?.imageUrl,
+        data?.output_url,
+        data?.outputUrl,
+        data?.download_url,
+        data?.downloadUrl,
+        data?.data?.url,
+        data?.data?.image,
+        data?.data?.output,
+        data?.data?.result,
+        data?.data?.image_url,
+        data?.data?.imageUrl,
+        data?.data?.output_url,
+        data?.data?.outputUrl,
+        data?.data?.download_url,
+        data?.data?.downloadUrl
+    ]
+
+    for(const item of candidates){
+        if(typeof item === 'string' && item.trim()){
+            return item
+        }
+    }
+
+    return null
+}
+
+function setAuthMode(mode){
+    authMode = mode
+
+    hideAuthMessage()
+
+    if(mode === 'login'){
+        loginTab.classList.add('active')
+        registerTab.classList.remove('active')
+        authSubmit.textContent = 'تسجيل الدخول'
+    }else{
+        loginTab.classList.remove('active')
+        registerTab.classList.add('active')
+        authSubmit.textContent = 'إنشاء الحساب'
+    }
+}
+
+loginTab.addEventListener('click',() => {
+    setAuthMode('login')
+})
+
+registerTab.addEventListener('click',() => {
+    setAuthMode('register')
+})
+
+authForm.addEventListener('submit',async event => {
+    event.preventDefault()
+
+    hideAuthMessage()
+
+    const email =
+        emailInput.value.trim()
+
+    const password =
+        passwordInput.value
+
+    if(!email || !password){
+        showAuthMessage(
+            'اكتب البريد الإلكتروني وكلمة المرور'
+        )
+        return
+    }
+
+    if(password.length < 6){
+        showAuthMessage(
+            'كلمة المرور يجب أن تكون 6 أحرف أو أكثر'
+        )
+        return
+    }
+
+    authSubmit.disabled = true
+
+    authSubmit.textContent =
+        authMode === 'login'
+            ? 'جاري تسجيل الدخول...'
+            : 'جاري إنشاء الحساب...'
+
+    try{
+        if(authMode === 'login'){
+
+            const session =
+                await login(
+                    email,
+                    password
+                )
+
+            const user =
+                await loadUserFromSession(session)
+
+            session.user = user
+            saveSession(session)
+
+            showApp(session)
+
+            showToast(
+                'تم تسجيل الدخول بنجاح'
+            )
+
+        }else{
+
+            const session =
+                await register(
+                    email,
+                    password
+                )
+
+            if(session){
+
+                const user =
+                    await loadUserFromSession(session)
+
+                session.user = user
+                saveSession(session)
+
+                showApp(session)
+
+                showToast(
+                    'تم إنشاء الحساب بنجاح'
+                )
+
+            }else{
+                showAuthMessage(
+                    'تم إنشاء الحساب. تأكد من تعطيل تأكيد البريد الإلكتروني في إعدادات Supabase حتى يتم الدخول مباشرة بدون OTP أو رسالة تأكيد.'
+                )
+            }
+        }
+
+        emailInput.value = ''
+        passwordInput.value = ''
+
+    }catch(error){
+
+        let message =
+            error?.message ||
+            'حدث خطأ'
+
+        if(message.toLowerCase().includes('invalid login')){
+            message =
+                'البريد الإلكتروني أو كلمة المرور غير صحيحة'
+        }
+
+        showAuthMessage(message)
+
+    }finally{
+
+        authSubmit.disabled = false
+
+        authSubmit.textContent =
+            authMode === 'login'
+                ? 'تسجيل الدخول'
+                : 'إنشاء الحساب'
+    }
+})
+
+logoutBtn.addEventListener(
+    'click',
+    logout
+)
+
+chooseBtn.addEventListener(
+    'click',
+    event => {
+        event.stopPropagation()
+        fileInput.click()
+    }
+)
+
+uploadPanel.addEventListener(
+    'click',
+    () => fileInput.click()
+)
+
+changeBtn.addEventListener(
+    'click',
+    () => fileInput.click()
+)
+
+fileInput.addEventListener(
+    'change',
+    () => {
+
+        const file =
+            fileInput.files?.[0]
+
+        if(!file){
+            return
+        }
+
+        const allowedTypes = [
+            'image/png',
+            'image/jpeg',
+            'image/webp',
+            'image/gif'
+        ]
+
+        if(!allowedTypes.includes(file.type)){
+            showToast(
+                'صيغة الصورة غير مدعومة'
+            )
+            fileInput.value = ''
+            return
+        }
+
+        setSelectedFile(file)
+
+        fileInput.value = ''
+    }
+)
+
+removeBtn.addEventListener(
+    'click',
+    removeBackground
+)
+
+async function initialize(){
+
+    setTimeout(async () => {
+
+        loader.style.opacity = '0'
+        loader.style.transition = 'opacity .7s ease'
+
+        setTimeout(() => {
+            loader.remove()
+        },700)
+
+        const session =
+            await getValidSession()
+
+        if(!session){
+            showAuth()
+            return
+        }
+
+        const user =
+            await loadUserFromSession(session)
+
+        if(!user){
+            saveSession(null)
+            showAuth()
+            return
+        }
+
+        session.user = user
+        saveSession(session)
+
+        showApp(session)
+
+    },6000)
+}
+
+initialize()
+</script>
+
+</body>
+  </html>
